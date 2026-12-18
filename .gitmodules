@@ -1,3 +1,0 @@
-[submodule "extern"]
-	path = extern
-	url = git@github.com:VictorDadaciu/vtl.git

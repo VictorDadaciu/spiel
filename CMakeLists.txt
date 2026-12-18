@@ -15,7 +15,6 @@ if (PROJECT_IS_TOP_LEVEL)
 endif()
 
 list(APPEND CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake")
-include(submodules)
 
 add_library(spiel INTERFACE
     spiel/debug.h

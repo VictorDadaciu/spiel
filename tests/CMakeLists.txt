@@ -1,5 +1,15 @@
 cmake_minimum_required(VERSION 3.21..4.4)
 
+include(FetchContent)
+
+FetchContent_Declare(
+    vtl
+    GIT_REPOSITORY https://github.com/VictorDadaciu/vtl.git
+    GIT_TAG main
+)
+
+FetchContent_MakeAvailable(vtl)
+
 add_executable(spiel_tests
     test_runner.cpp
     unit/basic_table_tests.cpp
@@ -16,7 +26,7 @@ target_include_directories(
 
 target_link_libraries(spiel_tests
     spiel
-    ${SPIEL_VTL_TARGET}
+    vtl
 )
 
 set_property(TARGET spiel_tests
