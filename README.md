@@ -99,7 +99,8 @@ spl::table_group<shapes_group> shapes;
 shapes.apply<print_area_of_circles>(); // will print for red_circles, blue_circles, and green_circles, but not squares because they are not round
 ```
 
-### 📒 Overview
+<details>
+<summary> 📒 Overview </summary>
 Here I will go into each feature into a bit more detail.
 
 #### Tables
@@ -437,6 +438,7 @@ monsters.apply<damage_with_weapon>();
 ```
 
 Now, the first `armored_goblins` table is also ignored!
+</details>
 
 ---
 
