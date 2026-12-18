@@ -117,13 +117,35 @@ template <TableLayoutLike Layout>
 class table_handle
 {
 public:
-    table_handle(const table_handle&) = default;
-    table_handle(table_handle&&) = default;
+    table_handle(const table_handle&) noexcept = default;
+    table_handle(table_handle&& other) noexcept
+        : m_table(other.m_table),
+        m_data_index(other.m_data_index),
+        m_generation(other.m_generation)
+    {
+        other.m_table = nullptr;
+        other.m_data_index = null_value32;
+        other.m_generation = null_value32;
+    };
 
     table_handle& operator=(const table_handle&) = default;
-    table_handle& operator=(table_handle&&) = default;
+    table_handle& operator=(table_handle&& other) noexcept
+    {
+        m_table = other.m_table;
+        m_data_index = other.m_data_index;
+        m_generation = other.m_generation;
+        other.m_table = nullptr;
+        other.m_data_index = null_value32;
+        other.m_generation = null_value32;
+        return *this;
+    }
 
-    ~table_handle() = default;
+    ~table_handle()
+    {
+        m_table = nullptr;
+        m_data_index = null_value32;
+        m_generation = null_value32;
+    };
 
     friend bool operator<  (const table_handle& a, const table_handle& b) noexcept { return a.m_data_index < b.m_data_index; }
     friend bool operator<= (const table_handle& a, const table_handle& b) noexcept { return a.m_data_index <= b.m_data_index; }

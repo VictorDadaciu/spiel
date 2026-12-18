@@ -100,7 +100,7 @@ SYSTEM [[=spl::needs<props::length>]]
 unordered_remove_if_too_small
 {
     template <spl::Table T>
-    static void operator()(T& table)
+    void PROCESS(T& table)
     {
         table.unordered_remove_if(
             [](T& table, size_t i) {
