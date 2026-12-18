@@ -139,17 +139,17 @@ public:
     size_t index() const noexcept;
 
     [[nodiscard]]
-    Layout get() const noexcept { return m_table[index()]; };
+    Layout get() const noexcept { return (*m_table)[index()]; };
 
-    spl::table<Layout>& table() noexcept { return m_table; }
-    const spl::table<Layout>& table() const noexcept { return m_table; }
+    spl::table<Layout>& table() noexcept { return *m_table; }
+    const spl::table<Layout>& table() const noexcept { return *m_table; }
 
 private:
     friend spl::table<Layout>;
 
     table_handle(spl::table<Layout>&) noexcept;
 
-    spl::table<Layout>& m_table;
+    spl::table<Layout>* m_table;
     uint32_t m_data_index = null_value32;
     uint32_t m_generation = null_value32;
 };
@@ -194,13 +194,13 @@ public:
 
         iterator<value_t> begin() noexcept { return iterator<value_t>(m_ptr); }
         const_iterator<value_t> cbegin() const noexcept { return const_iterator<value_t>(m_ptr); }
-        reverse_iterator<value_t> rbegin() noexcept { return reverse_iterator<value_t>(m_ptr + count() - 1); }
-        const_reverse_iterator<value_t> crbegin() const noexcept { return const_reverse_iterator<value_t>(m_ptr + count() - 1); }
+        reverse_iterator<value_t> rbegin() noexcept { return reverse_iterator<value_t>(m_ptr + count()) + 1; }
+        const_reverse_iterator<value_t> crbegin() const noexcept { return const_reverse_iterator<value_t>(m_ptr + count()) + 1; }
 
         iterator<value_t> end() noexcept { return iterator<value_t>(m_ptr + count()); }
         const_iterator<value_t> cend() const noexcept { return const_iterator<value_t>(m_ptr + count()); }
-        reverse_iterator<value_t> rend() noexcept { return reverse_iterator<value_t>(m_ptr - 1); }
-        const_reverse_iterator<value_t> crend() const noexcept { return const_reverse_iterator<value_t>(m_ptr - 1); }
+        reverse_iterator<value_t> rend() noexcept { return reverse_iterator<value_t>(m_ptr) + 1; }
+        const_reverse_iterator<value_t> crend() const noexcept { return const_reverse_iterator<value_t>(m_ptr) + 1; }
 
         template <typename U, size_t Offset>
         class property_view

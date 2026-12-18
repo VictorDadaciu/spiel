@@ -9,26 +9,16 @@ FetchContent_Declare(
 
 FetchContent_MakeAvailable(raylib)
 
-set(example_dirs
-    basic
-)
-
 set(example_sources)
-foreach(example_dir ${example_dirs})
-    file(GLOB sources ${example_dir}/*.cpp)
-    list(APPEND example_sources ${sources})
-endforeach()
+file(GLOB example_sources *.cpp)
 
 foreach(source ${example_sources})
     get_filename_component(example ${source} NAME)
     string(REPLACE ".cpp" "" example ${example})
-    get_filename_component(suite ${source} DIRECTORY)
-    get_filename_component(suite ${suite} NAME)
-    set(proj ${suite}_${example})
-    message("Configuring example: ${proj}...")
-    add_executable(${proj} ${source})
-    target_link_libraries(${proj} spiel raylib)
-    target_compile_options(${proj}
+    message("Configuring example: ${example}...")
+    add_executable(${example} ${source})
+    target_link_libraries(${example} spiel raylib)
+    target_compile_options(${example}
     PRIVATE
         -std=c++26
         -freflection

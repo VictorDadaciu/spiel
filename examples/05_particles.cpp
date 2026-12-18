@@ -1,5 +1,4 @@
-
-#include "../raylib_common.h"
+#include "raylib_common.h"
 #include <spiel/table.h>
 #include <type_traits>
 

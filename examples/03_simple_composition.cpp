@@ -1,5 +1,4 @@
-
-#include "../raylib_common.h"
+#include "raylib_common.h"
 #include <spiel/table.h>
 
 struct physics_data
@@ -7,7 +6,6 @@ struct physics_data
     physics_data(float h) : pos(540.f, h), speed(random(-40.f, 40.f)) {}
 
     Vector2 pos;
-    [[=spl::rename("speeds")]]
     float speed;
 };
 
@@ -15,7 +13,6 @@ struct circle
 {
     circle(float h) : physics(h), r(random(10, 20)) {}
 
-    [[=spl::flatten]]
     physics_data physics;
     float r;
 };
@@ -24,7 +21,6 @@ struct square
 {
     square(float h) : physics(h), l(random(20, 40)) {}
 
-    [[=spl::flatten]]
     physics_data physics;
     float l;
 };
@@ -33,41 +29,29 @@ namespace
 {
     void advance(spl::Table auto& table)
     {
-        auto pos = table.views.pos.begin();
-        auto s = table.views.speeds.cbegin();
-        for (; pos != table.views.pos.end(); ++pos, ++s)
-            pos->x += *s * dt;
+        for (auto& p : table.views.physics)
+            p.pos.x += p.speed * dt;
     }
 
     void flip_and_draw(spl::table<circle>& circles)
     {
-        auto pos = circles.views.pos.begin();
+        auto phys = circles.views.physics.begin();
         auto r = circles.views.r.cbegin();
-        for (; pos != circles.views.pos.end(); ++pos, ++r)
+        for (; phys != circles.views.physics.end(); ++phys, ++r)
         {
-            float left_most = -*r;
-            float right_most = screen_width + *r;
-            if (pos->x < left_most)
-                pos->x = right_most;
-            if (pos->x > right_most)
-                pos->x = left_most;
-            DrawCircleV(*pos, *r, RED);
+            flip_if_necessary(phys->pos.x, -*r, screen_width + *r);
+            DrawCircleV(phys->pos, *r, RED);
         }
     }
 
     void flip_and_draw(spl::table<square>& squares)
     {
-        auto pos = squares.views.pos.begin();
+        auto phys = squares.views.physics.begin();
         auto l = squares.views.l.cbegin();
-        for (; pos != squares.views.pos.end(); ++pos, ++l)
+        for (; phys != squares.views.physics.end(); ++phys, ++l)
         {
-            float left_most = -*l / 2.f;
-            float right_most = screen_width + *l / 2.f;
-            if (pos->x < left_most)
-                pos->x = right_most;
-            if (pos->x > right_most)
-                pos->x = left_most;
-            DrawRectangleV(*pos, Vector2{*l, *l}, BLUE);
+            flip_if_necessary(phys->pos.x, -*l, screen_width);
+            DrawRectangleV(phys->pos, Vector2{*l, *l}, BLUE);
         }
     }
 }

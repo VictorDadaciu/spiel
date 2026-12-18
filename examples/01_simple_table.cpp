@@ -1,4 +1,4 @@
-#include "../raylib_common.h"
+#include "raylib_common.h"
 #include <spiel/table.h>
 
 struct circle
@@ -31,18 +31,13 @@ int main()
         BeginDrawing();
         ClearBackground(RAYWHITE);
 
-        // draw and teleport, if necessary
+        // flip, if necessary, and draw
         {
             auto pos = circles.views.pos.begin();
             auto r = circles.views.r.cbegin();
             for (; pos != circles.views.pos.end(); ++pos, ++r)
             {
-                float left_most = -*r;
-                float right_most = screen_width + *r;
-                if (pos->x < left_most)
-                    pos->x = right_most;
-                if (pos->x > right_most)
-                    pos->x = left_most;
+                flip_if_necessary(pos->x, -*r, screen_width + *r);
                 DrawCircleV(*pos, *r, RED);
             }
         }

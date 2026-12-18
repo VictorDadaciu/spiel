@@ -1,22 +1,32 @@
-#include "../raylib_common.h"
+
+#include "raylib_common.h"
 #include <spiel/table.h>
+
+struct physics_data
+{
+    physics_data(float h) : pos(540.f, h), speed(random(-40.f, 40.f)) {}
+
+    Vector2 pos;
+    [[=spl::rename("speeds")]]
+    float speed;
+};
 
 struct circle
 {
-    circle(float h) : pos(540, h), r(random(10, 20)), speed(random(-40.f, 40.f)) {}
+    circle(float h) : physics(h), r(random(10, 20)) {}
 
-    Vector2 pos;
+    [[=spl::flatten]]
+    physics_data physics;
     float r;
-    float speed;
 };
 
 struct square
 {
-    square(float h) : pos(540, h), l(random(20, 40)), speed(random(-40.f, 40.f)) {}
+    square(float h) : physics(h), l(random(20, 40)) {}
 
-    Vector2 pos;
+    [[=spl::flatten]]
+    physics_data physics;
     float l;
-    float speed;
 };
 
 namespace
@@ -24,7 +34,7 @@ namespace
     void advance(spl::Table auto& table)
     {
         auto pos = table.views.pos.begin();
-        auto s = table.views.speed.cbegin();
+        auto s = table.views.speeds.cbegin();
         for (; pos != table.views.pos.end(); ++pos, ++s)
             pos->x += *s * dt;
     }
@@ -35,12 +45,7 @@ namespace
         auto r = circles.views.r.cbegin();
         for (; pos != circles.views.pos.end(); ++pos, ++r)
         {
-            float left_most = -*r;
-            float right_most = screen_width + *r;
-            if (pos->x < left_most)
-                pos->x = right_most;
-            if (pos->x > right_most)
-                pos->x = left_most;
+            flip_if_necessary(pos->x, -*r, screen_width + *r);
             DrawCircleV(*pos, *r, RED);
         }
     }
@@ -51,12 +56,7 @@ namespace
         auto l = squares.views.l.cbegin();
         for (; pos != squares.views.pos.end(); ++pos, ++l)
         {
-            float left_most = -*l / 2.f;
-            float right_most = screen_width + *l / 2.f;
-            if (pos->x < left_most)
-                pos->x = right_most;
-            if (pos->x > right_most)
-                pos->x = left_most;
+            flip_if_necessary(pos->x, -*l, screen_width);
             DrawRectangleV(*pos, Vector2{*l, *l}, BLUE);
         }
     }

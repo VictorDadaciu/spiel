@@ -907,7 +907,7 @@ const auto table<Layout>::view() const noexcept
     static constexpr auto [underlying_type, I, Offset] = get_prop_or_throw(^^P, Ith);
     static constexpr meta_info v = view_members[I];
     using p_view = [:substitute(^^[:type_of(v):]::property_view, { underlying_type, std::meta::reflect_constant(Offset) }):];
-    return p_view(views.[:v:]);
+    return p_view(views.[:v:]); // TODO: some error about binding const ref or something
 }
 
 template <TableLayoutLike Layout>
@@ -975,27 +975,27 @@ decltype(auto) table<Layout>::apply(auto&& system, auto&&... args) const
 }
 
 template <TableLayoutLike Layout>
-table_handle<Layout>::table_handle(spl::table<Layout>& t) noexcept : m_table(t) {}
+table_handle<Layout>::table_handle(spl::table<Layout>& t) noexcept : m_table(&t) {}
 
 template <TableLayoutLike Layout>
 bool table_handle<Layout>::valid() const noexcept
 {
-    const auto& handle_datas = m_table.m_handles.handle_datas;
+    const auto& handle_datas = m_table->m_handles.handle_datas;
     return m_data_index < handle_datas.size() ? m_generation == handle_datas[m_data_index].generation : false;
 };
 
 template <TableLayoutLike Layout>
 size_t table_handle<Layout>::index() const noexcept
 {
-    const auto& handle_datas = m_table.m_handles.handle_datas;
+    const auto& handle_datas = m_table->m_handles.handle_datas;
     return valid() ? handle_datas[m_data_index].row_index : null_value;
 };
 
 template <TableLayoutLike Layout>
 table_handle<Layout> table<Layout>::get_handle(size_t i) requires (table<Layout>::is_handled)
 {
-    assert(i < m_count);
     table_handle<Layout> ret(*this);
+    if (i >= m_count) return ret;
     ret.m_data_index = m_handles.handle_data_indices[i];
     if (ret.m_data_index != null_value32)
     {
