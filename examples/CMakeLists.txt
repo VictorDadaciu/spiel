@@ -22,10 +22,13 @@ endforeach()
 foreach(source ${example_sources})
     get_filename_component(example ${source} NAME)
     string(REPLACE ".cpp" "" example ${example})
-    message("   Configuring example: ${example}...")
-    add_executable(${example} ${source})
-    target_link_libraries(${example} spiel raylib)
-    target_compile_options(${example}
+    get_filename_component(suite ${source} DIRECTORY)
+    get_filename_component(suite ${suite} NAME)
+    set(proj ${suite}_${example})
+    message("Configuring example: ${proj}...")
+    add_executable(${proj} ${source})
+    target_link_libraries(${proj} spiel raylib)
+    target_compile_options(${proj}
     PRIVATE
         -std=c++26
         -freflection
