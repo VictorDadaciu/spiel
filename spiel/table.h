@@ -100,17 +100,31 @@ template <typename T>
 concept Table = is_template_of(^^T, ^^table);
 
 template <typename F, typename T>
-concept Predicate = Table<T> &&
+concept TablePredicate = Table<T> &&
                     requires(F f, T t, size_t i)
                     {
                         { f(t, i) } -> std::convertible_to<bool>;
                     };
 
 template <typename F, typename T>
-concept Compare = Table<T> &&
+concept ViewPredicate =
+                    requires(F f, T t)
+                    {
+                        { f(t) } -> std::convertible_to<bool>;
+                    };
+
+template <typename F, typename T>
+concept TableCompare = Table<T> &&
                 requires(F f, T t, size_t a, size_t b)
                 {
                     { f(t, a, b) } -> std::convertible_to<bool>;
+                };
+
+template <typename F, typename T>
+concept ViewCompare =
+                requires(F f, T a, T b)
+                {
+                    { f(a, b) } -> std::convertible_to<bool>;
                 };
 
 template <TableLayoutLike Layout>
@@ -214,6 +228,14 @@ public:
             return m_ptr[i];
         }
 
+        size_t remove_if(ViewPredicate<T> auto&&);
+        size_t unordered_remove_if(ViewPredicate<T> auto&&);
+
+        void sort(ViewCompare<T> auto&&);
+        void stable_sort(ViewCompare<T> auto&&);
+
+// iterator region
+#ifndef _SPIEL_REGION
         iterator<value_t> begin() noexcept { return iterator<value_t>(m_ptr); }
         const_iterator<value_t> cbegin() const noexcept { return const_iterator<value_t>(m_ptr); }
         reverse_iterator<value_t> rbegin() noexcept { return reverse_iterator<value_t>(m_ptr + count()) + 1; }
@@ -223,6 +245,7 @@ public:
         const_iterator<value_t> cend() const noexcept { return const_iterator<value_t>(m_ptr + count()); }
         reverse_iterator<value_t> rend() noexcept { return reverse_iterator<value_t>(m_ptr) + 1; }
         const_reverse_iterator<value_t> crend() const noexcept { return const_reverse_iterator<value_t>(m_ptr) + 1; }
+#endif
 
         template <typename U, size_t Offset>
         class property_view
@@ -244,6 +267,15 @@ public:
             size_t front(size_t i = 0zu) const noexcept { return m_view.front(i); }
             size_t back(size_t i = 0zu) const noexcept { return m_view.back(i); }
 
+            size_t remove_if(ViewPredicate<U> auto&&);
+            size_t unordered_remove_if(ViewPredicate<U> auto&&);
+
+            void sort(ViewCompare<U> auto&&);
+            void stable_sort(ViewCompare<U> auto&&);
+
+//iterators region
+#ifndef _SPIEL_REGION
+
 #define _SPIEL_IMP_IT_FUNC(it_name, func_name, ...)                                                                                                                   \
 it_name<underlying_t, Stride> func_name() __VA_ARGS__ noexcept                                                                                                      \
 {                                                                                                                                                                   \
@@ -260,6 +292,8 @@ it_name<underlying_t, Stride> func_name() __VA_ARGS__ noexcept                  
             _SPIEL_IMP_IT_FUNC(reverse_iterator, rend);
             _SPIEL_IMP_IT_FUNC(const_iterator, cend, const);
             _SPIEL_IMP_IT_FUNC(const_reverse_iterator, crend, const);
+
+#endif
 
             u_ref_t operator[](size_t i)
             {
@@ -283,6 +317,9 @@ it_name<underlying_t, Stride> func_name() __VA_ARGS__ noexcept                  
         };
 
     private:
+        table* parent();
+        const table* parent() const;
+
         friend table;
 
         column_view() : m_ptr() {}
@@ -324,7 +361,7 @@ private:
     static consteval detail::prop_info get_prop(meta_info, size_t = 0zu);
     static consteval detail::prop_info get_prop_or_throw(meta_info, size_t = 0zu);
     
-    size_t unordered_remove_if_helper(Predicate<table> auto&&);
+    size_t unordered_remove_if_helper(TablePredicate<table> auto&&);
     void apply_permutation(const table&, const std::vector<size_t>&);
 
 public:
@@ -371,11 +408,11 @@ public:
 
     void remove(size_t);
     void unordered_remove(size_t);
-    size_t remove_if(Predicate<table> auto&&);
-    size_t unordered_remove_if(Predicate<table> auto&&);
+    size_t remove_if(TablePredicate<table> auto&&);
+    size_t unordered_remove_if(TablePredicate<table> auto&&);
 
-    void sort(Compare<table> auto&&);
-    void stable_sort(Compare<table> auto&&);
+    void sort(TableCompare<table> auto&&);
+    void stable_sort(TableCompare<table> auto&&);
 
     template <Property P, size_t I = 0zu> auto view() noexcept;
     template <Property P, size_t I = 0zu> const auto view() const noexcept;

@@ -178,34 +178,123 @@ consteval meta_infos get_system_queries(meta_info s)
     return ret;
 }
 
-#define _SPIEL_GET_PARENT() reinterpret_cast<const table<Layout>*>(reinterpret_cast<const std::byte*>(this) - s_offset)
+template <TableLayoutLike Layout>
+template <typename T, size_t Index>
+table<Layout>* table<Layout>::column_view<T, Index>::parent()
+{
+    return reinterpret_cast<table<Layout>*>(reinterpret_cast<std::byte*>(this) - s_offset);
+}
+
+template <TableLayoutLike Layout>
+template <typename T, size_t Index>
+const table<Layout>* table<Layout>::column_view<T, Index>::parent() const
+{
+    return reinterpret_cast<const table<Layout>*>(reinterpret_cast<const std::byte*>(this) - s_offset);
+}
 
 template <TableLayoutLike Layout>
 template <typename T, size_t Index>
 size_t table<Layout>::column_view<T, Index>::count() const noexcept
 {
-    return _SPIEL_GET_PARENT()->count();
+    return parent()->count();
 }
 
 template <TableLayoutLike Layout>
 template <typename T, size_t Index>
 size_t table<Layout>::column_view<T, Index>::capacity() const noexcept
 {
-    return _SPIEL_GET_PARENT()->capacity();
+    return parent()->capacity();
 }
 
 template <TableLayoutLike Layout>
 template <typename T, size_t Index>
 size_t table<Layout>::column_view<T, Index>::front(size_t i) const noexcept
 {
-    return _SPIEL_GET_PARENT()->front(i);
+    return parent()->front(i);
 }
 
 template <TableLayoutLike Layout>
 template <typename T, size_t Index>
 size_t table<Layout>::column_view<T, Index>::back(size_t i) const noexcept
 {
-    return _SPIEL_GET_PARENT()->back(i);
+    return parent()->back(i);
+}
+
+// TODO: maybe better way than to pass this?
+template <TableLayoutLike Layout>
+template <typename T, size_t Index>
+size_t table<Layout>::column_view<T, Index>::remove_if(ViewPredicate<T> auto&& f)
+{
+    return parent()->remove_if([&f, this](table<Layout>&, size_t i){
+        return f(operator[](i));
+    });
+}
+
+template <TableLayoutLike Layout>
+template <typename T, size_t Index>
+size_t table<Layout>::column_view<T, Index>::unordered_remove_if(ViewPredicate<T> auto&& f)
+{
+    return parent()->unordered_remove_if([&f, this](table<Layout>&, size_t i){
+        return f(operator[](i));
+    });
+}
+
+template <TableLayoutLike Layout>
+template <typename T, size_t Index>
+void table<Layout>::column_view<T, Index>::sort(ViewCompare<T> auto&& f)
+{
+    parent()->sort([&f, this](table<Layout>&, size_t l, size_t r){
+        return f(operator[](l), operator[](r));
+    });
+}
+
+template <TableLayoutLike Layout>
+template <typename T, size_t Index>
+void table<Layout>::column_view<T, Index>::stable_sort(ViewCompare<T> auto&& f)
+{
+    parent()->stable_sort([&f, this](table<Layout>&, size_t l, size_t r){
+        return f(operator[](l), operator[](r));
+    });
+}
+
+template <TableLayoutLike Layout>
+template <typename T, size_t Index>
+template <typename U, size_t Offset>
+size_t table<Layout>::column_view<T, Index>::property_view<U, Offset>::remove_if(ViewPredicate<U> auto&& f)
+{
+    return m_view.parent()->remove_if([&f, this](table<Layout>&, size_t i){
+        return f(operator[](i));
+    });
+}
+
+template <TableLayoutLike Layout>
+template <typename T, size_t Index>
+template <typename U, size_t Offset>
+size_t table<Layout>::column_view<T, Index>::property_view<U, Offset>::unordered_remove_if(ViewPredicate<U> auto&& f)
+{
+    return m_view.parent()->unordered_remove_if([&f, this](table<Layout>&, size_t i){
+        return f(operator[](i));
+    });
+}
+
+template <TableLayoutLike Layout>
+template <typename T, size_t Index>
+template <typename U, size_t Offset>
+void table<Layout>::column_view<T, Index>::property_view<U, Offset>::sort(ViewCompare<U> auto&& f)
+{
+    m_view.parent()->sort([&f, this](table<Layout>&, size_t l, size_t r){
+        return f(operator[](l), operator[](r));
+    });
+}
+
+template <TableLayoutLike Layout>
+template <typename T, size_t Index>
+template <typename U, size_t Offset>
+void table<Layout>::column_view<T, Index>::property_view<U, Offset>::stable_sort(ViewCompare<U> auto&& f)
+{
+    m_view.parent()->stable_sort([&f, this](table<Layout>&, size_t l, size_t r){
+        return f(operator[](l), operator[](r));
+    });
 }
 
 template <TableLayoutLike Layout>
@@ -703,9 +792,8 @@ void table<Layout>::unordered_remove(size_t i)
         pop_back();
 }
 
-// TODO: profile and see different options
 template <TableLayoutLike Layout>
-size_t table<Layout>::remove_if(Predicate<table<Layout>> auto&& pred)
+size_t table<Layout>::remove_if(TablePredicate<table<Layout>> auto&& pred)
 {
     size_t last = 0zu;
     for (size_t i = 0zu; i < m_count; ++i)
@@ -745,7 +833,7 @@ size_t table<Layout>::remove_if(Predicate<table<Layout>> auto&& pred)
 }
 
 template <TableLayoutLike Layout>
-size_t table<Layout>::unordered_remove_if_helper(Predicate<table<Layout>> auto&& pred)
+size_t table<Layout>::unordered_remove_if_helper(TablePredicate<table<Layout>> auto&& pred)
 {
     size_t l = 0zu;
     size_t r = back();
@@ -783,7 +871,7 @@ size_t table<Layout>::unordered_remove_if_helper(Predicate<table<Layout>> auto&&
 }
 
 template <TableLayoutLike Layout>
-size_t table<Layout>::unordered_remove_if(Predicate<table<Layout>> auto&& pred)
+size_t table<Layout>::unordered_remove_if(TablePredicate<table<Layout>> auto&& pred)
 {
     size_t last = unordered_remove_if_helper(std::move(pred));
     template for (constexpr size_t I : std::views::iota(0zu, size))
@@ -834,7 +922,7 @@ void table<Layout>::apply_permutation(const table<Layout>& from, const std::vect
 }
 
 template <TableLayoutLike Layout>
-void table<Layout>::sort(Compare<table<Layout>> auto&& comp)
+void table<Layout>::sort(TableCompare<table<Layout>> auto&& comp)
 {
     std::vector<size_t> indices(m_count);
     std::iota(indices.begin(), indices.end(), 0zu);
@@ -848,7 +936,7 @@ void table<Layout>::sort(Compare<table<Layout>> auto&& comp)
 }
 
 template <TableLayoutLike Layout>
-void table<Layout>::stable_sort(Compare<table<Layout>> auto&& comp)
+void table<Layout>::stable_sort(TableCompare<table<Layout>> auto&& comp)
 {
     std::vector<size_t> indices(m_count);
     std::iota(indices.begin(), indices.end(), 0zu);

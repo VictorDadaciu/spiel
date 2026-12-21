@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.21..4.4)
 
 project(
     spiel
-    VERSION 0.0.1
+    VERSION 0.0.2
     DESCRIPTION "Static properties and labels"
     LANGUAGES C CXX
 )

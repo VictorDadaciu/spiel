@@ -871,8 +871,9 @@ struct basic_table_tests : vtl::suite
 
     void remove_if()
     {
-        spl::table<character> chs(10zu);
-        for (size_t i = 0; i < chs.capacity(); ++i)
+        {
+            spl::table<character> chs(10zu);
+            for (size_t i = 0; i < chs.capacity(); ++i)
             chs.push_back({
                 .metadata {
                     .name = static_cast<char>(i),
@@ -883,34 +884,72 @@ struct basic_table_tests : vtl::suite
                 .nt = i
             });
 
-        nontrivial::reset();
-        VTL_EQUALS(chs.remove_if([](const auto& t, size_t i) { return t.views.hps[i] > 100; }), 0zu);
-        VTL_EQUALS(chs.remove_if([](const auto& t, size_t i) { return t.views.hps[i] % 2; }), 5zu);
-        for (int hp : chs.views.hps)
-            VTL_EQUALS(hp % 2, 0);
+            nontrivial::reset();
+            VTL_EQUALS(chs.remove_if([](const auto& t, size_t i) { return t.views.hps[i] > 100; }), 0zu);
+            VTL_EQUALS(chs.remove_if([](const auto& t, size_t i) { return t.views.hps[i] % 2; }), 5zu);
+            for (int hp : chs.views.hps)
+                VTL_EQUALS(hp % 2, 0);
+            
+            VTL_EQUALS(nontrivial::constructed, 0zu);
+            VTL_EQUALS(nontrivial::copy_constructed, 0zu);
+            VTL_EQUALS(nontrivial::copy_assigned, 0zu);
+            VTL_EQUALS(nontrivial::move_constructed, 0zu);
+            VTL_EQUALS(nontrivial::move_assigned, 4zu);
+            VTL_EQUALS(nontrivial::destructed, 5zu);
+            
+            nontrivial::reset();
+            VTL_EQUALS(chs.remove_if([](const auto& t, size_t i) { return t.views.hps[i] < 100; }), 5zu);
+            
+            VTL_EQUALS(nontrivial::constructed, 0zu);
+            VTL_EQUALS(nontrivial::copy_constructed, 0zu);
+            VTL_EQUALS(nontrivial::copy_assigned, 0zu);
+            VTL_EQUALS(nontrivial::move_constructed, 0zu);
+            VTL_EQUALS(nontrivial::move_assigned, 0zu);
+            VTL_EQUALS(nontrivial::destructed, 5zu);
+        }
+        {
+            spl::table<character> chs(10zu);
+            for (size_t i = 0; i < chs.capacity(); ++i)
+            chs.push_back({
+                .metadata {
+                    .name = static_cast<char>(i),
+                    .id = i,
+                },
+                .hp = static_cast<int>(i),
+                .dmg = static_cast<float>(i),
+                .nt = i
+            });
 
-        VTL_EQUALS(nontrivial::constructed, 0zu);
-        VTL_EQUALS(nontrivial::copy_constructed, 0zu);
-        VTL_EQUALS(nontrivial::copy_assigned, 0zu);
-        VTL_EQUALS(nontrivial::move_constructed, 0zu);
-        VTL_EQUALS(nontrivial::move_assigned, 4zu);
-        VTL_EQUALS(nontrivial::destructed, 5zu);
-
-        nontrivial::reset();
-        VTL_EQUALS(chs.remove_if([](const auto& t, size_t i) { return t.views.hps[i] < 100; }), 5zu);
-
-        VTL_EQUALS(nontrivial::constructed, 0zu);
-        VTL_EQUALS(nontrivial::copy_constructed, 0zu);
-        VTL_EQUALS(nontrivial::copy_assigned, 0zu);
-        VTL_EQUALS(nontrivial::move_constructed, 0zu);
-        VTL_EQUALS(nontrivial::move_assigned, 0zu);
-        VTL_EQUALS(nontrivial::destructed, 5zu);
+            nontrivial::reset();
+            VTL_EQUALS(chs.views.hps.remove_if([](const auto& hp) { return hp > 100; }), 0zu);
+            VTL_EQUALS(chs.views.hps.remove_if([](const auto& hp) { return hp % 2; }), 5zu);
+            for (int hp : chs.views.hps)
+                VTL_EQUALS(hp % 2, 0);
+            
+            VTL_EQUALS(nontrivial::constructed, 0zu);
+            VTL_EQUALS(nontrivial::copy_constructed, 0zu);
+            VTL_EQUALS(nontrivial::copy_assigned, 0zu);
+            VTL_EQUALS(nontrivial::move_constructed, 0zu);
+            VTL_EQUALS(nontrivial::move_assigned, 4zu);
+            VTL_EQUALS(nontrivial::destructed, 5zu);
+            
+            nontrivial::reset();
+            VTL_EQUALS(chs.views.hps.remove_if([](const auto& hp) { return hp < 100; }), 5zu);
+            
+            VTL_EQUALS(nontrivial::constructed, 0zu);
+            VTL_EQUALS(nontrivial::copy_constructed, 0zu);
+            VTL_EQUALS(nontrivial::copy_assigned, 0zu);
+            VTL_EQUALS(nontrivial::move_constructed, 0zu);
+            VTL_EQUALS(nontrivial::move_assigned, 0zu);
+            VTL_EQUALS(nontrivial::destructed, 5zu);
+        }
     }
 
     void unordered_remove_if()
     {
-        spl::table<character> chs(10zu);
-        for (size_t i = 0; i < chs.capacity(); ++i)
+        {
+            spl::table<character> chs(10zu);
+            for (size_t i = 0; i < chs.capacity(); ++i)
             chs.push_back({
                 .metadata {
                     .name = static_cast<char>(i),
@@ -921,28 +960,65 @@ struct basic_table_tests : vtl::suite
                 .nt = i
             });
 
-        nontrivial::reset();
-        VTL_EQUALS(chs.unordered_remove_if([](const auto& t, size_t i) { return t.views.hps[i] > 100; }), 0zu);
-        VTL_EQUALS(chs.unordered_remove_if([](const auto& t, size_t i) { return t.views.hps[i] % 2; }), 5zu);
-        for (int hp : chs.views.hps)
-            VTL_EQUALS(hp % 2, 0);
+            nontrivial::reset();
+            VTL_EQUALS(chs.unordered_remove_if([](const auto& t, size_t i) { return t.views.hps[i] > 100; }), 0zu);
+            VTL_EQUALS(chs.unordered_remove_if([](const auto& t, size_t i) { return t.views.hps[i] % 2; }), 5zu);
+            for (int hp : chs.views.hps)
+                VTL_EQUALS(hp % 2, 0);
+            
+            VTL_EQUALS(nontrivial::constructed, 0zu);
+            VTL_EQUALS(nontrivial::copy_constructed, 0zu);
+            VTL_EQUALS(nontrivial::copy_assigned, 0zu);
+            VTL_EQUALS(nontrivial::move_constructed, 0zu);
+            VTL_EQUALS(nontrivial::move_assigned, 2zu);
+            VTL_EQUALS(nontrivial::destructed, 5zu);
+            
+            nontrivial::reset();
+            VTL_EQUALS(chs.unordered_remove_if([](const auto& t, size_t i) { return t.views.hps[i] < 100; }), 5zu);
+            
+            VTL_EQUALS(nontrivial::constructed, 0zu);
+            VTL_EQUALS(nontrivial::copy_constructed, 0zu);
+            VTL_EQUALS(nontrivial::copy_assigned, 0zu);
+            VTL_EQUALS(nontrivial::move_constructed, 0zu);
+            VTL_EQUALS(nontrivial::move_assigned, 0zu);
+            VTL_EQUALS(nontrivial::destructed, 5zu);
+        }
+        {
+            spl::table<character> chs(10zu);
+            for (size_t i = 0; i < chs.capacity(); ++i)
+            chs.push_back({
+                .metadata {
+                    .name = static_cast<char>(i),
+                    .id = i,
+                },
+                .hp = static_cast<int>(i),
+                .dmg = static_cast<float>(i),
+                .nt = i
+            });
 
-        VTL_EQUALS(nontrivial::constructed, 0zu);
-        VTL_EQUALS(nontrivial::copy_constructed, 0zu);
-        VTL_EQUALS(nontrivial::copy_assigned, 0zu);
-        VTL_EQUALS(nontrivial::move_constructed, 0zu);
-        VTL_EQUALS(nontrivial::move_assigned, 2zu);
-        VTL_EQUALS(nontrivial::destructed, 5zu);
-
-        nontrivial::reset();
-        VTL_EQUALS(chs.unordered_remove_if([](const auto& t, size_t i) { return t.views.hps[i] < 100; }), 5zu);
-
-        VTL_EQUALS(nontrivial::constructed, 0zu);
-        VTL_EQUALS(nontrivial::copy_constructed, 0zu);
-        VTL_EQUALS(nontrivial::copy_assigned, 0zu);
-        VTL_EQUALS(nontrivial::move_constructed, 0zu);
-        VTL_EQUALS(nontrivial::move_assigned, 0zu);
-        VTL_EQUALS(nontrivial::destructed, 5zu);
+            nontrivial::reset();
+            VTL_EQUALS(chs.views.hps.unordered_remove_if([](const auto& hp) { return hp > 100; }), 0zu);
+            VTL_EQUALS(chs.views.hps.unordered_remove_if([](const auto& hp) { return hp % 2; }), 5zu);
+            for (int hp : chs.views.hps)
+                VTL_EQUALS(hp % 2, 0);
+            
+            VTL_EQUALS(nontrivial::constructed, 0zu);
+            VTL_EQUALS(nontrivial::copy_constructed, 0zu);
+            VTL_EQUALS(nontrivial::copy_assigned, 0zu);
+            VTL_EQUALS(nontrivial::move_constructed, 0zu);
+            VTL_EQUALS(nontrivial::move_assigned, 2zu);
+            VTL_EQUALS(nontrivial::destructed, 5zu);
+            
+            nontrivial::reset();
+            VTL_EQUALS(chs.views.hps.unordered_remove_if([](const auto& hp) { return hp < 100; }), 5zu);
+            
+            VTL_EQUALS(nontrivial::constructed, 0zu);
+            VTL_EQUALS(nontrivial::copy_constructed, 0zu);
+            VTL_EQUALS(nontrivial::copy_assigned, 0zu);
+            VTL_EQUALS(nontrivial::move_constructed, 0zu);
+            VTL_EQUALS(nontrivial::move_assigned, 0zu);
+            VTL_EQUALS(nontrivial::destructed, 5zu);
+        }
     }
 
     void pop_back()
@@ -965,10 +1041,11 @@ struct basic_table_tests : vtl::suite
 
     void sort()
     {
-        auto shuffled = generate_random_numbers(100zu);
-        spl::table<character> chs(100zu);
-        auto& vs = chs.views;
-        for (size_t i = 0; i < chs.capacity(); ++i)
+        {
+            auto shuffled = generate_random_numbers(100zu);
+            spl::table<character> chs(100zu);
+            auto& vs = chs.views;
+            for (size_t i = 0; i < chs.capacity(); ++i)
             chs.push_back({
                 .metadata {
                     .name = static_cast<char>(shuffled[i]),
@@ -978,27 +1055,57 @@ struct basic_table_tests : vtl::suite
                 .dmg = static_cast<float>(shuffled[i]),
                 .nt = shuffled[i]
             });
-        bool out_of_order = false;
-        for (size_t i = 0zu; i < chs.count() - 1zu; ++i)
-        {
-            if (vs.nts[i].x > vs.nts[i + 1zu].x)
+            bool out_of_order = false;
+            for (size_t i = 0zu; i < chs.count() - 1zu; ++i)
             {
-                out_of_order = true;
-                break;
+                if (vs.nts[i].x > vs.nts[i + 1zu].x)
+                {
+                    out_of_order = true;
+                    break;
+                }
             }
+            VTL_ASSERT(out_of_order);
+            chs.sort([](auto&& t, size_t l, size_t r) { const auto& vs = t.views; return vs.hps[l] < vs.hps[r]; });
+            for (size_t i = 0zu; i < chs.count() - 1zu; ++i)
+                VTL_ASSERT(vs.nts[i].x < vs.nts[i + 1zu].x);
         }
-        VTL_ASSERT(out_of_order);
-        chs.sort([](auto&& t, size_t l, size_t r) { const auto& vs = t.views; return vs.hps[l] < vs.hps[r]; });
-        for (size_t i = 0zu; i < chs.count() - 1zu; ++i)
-            VTL_ASSERT(vs.nts[i].x < vs.nts[i + 1zu].x);
+        {
+            auto shuffled = generate_random_numbers(100zu);
+            spl::table<character> chs(100zu);
+            auto& vs = chs.views;
+            for (size_t i = 0; i < chs.capacity(); ++i)
+            chs.push_back({
+                .metadata {
+                    .name = static_cast<char>(shuffled[i]),
+                    .id = shuffled[i],
+                },
+                .hp = static_cast<int>(shuffled[i]),
+                .dmg = static_cast<float>(shuffled[i]),
+                .nt = shuffled[i]
+            });
+            bool out_of_order = false;
+            for (size_t i = 0zu; i < chs.count() - 1zu; ++i)
+            {
+                if (vs.nts[i].x > vs.nts[i + 1zu].x)
+                {
+                    out_of_order = true;
+                    break;
+                }
+            }
+            VTL_ASSERT(out_of_order);
+            chs.views.hps.sort([](const auto& l, const auto& r) { return l < r; });
+            for (size_t i = 0zu; i < chs.count() - 1zu; ++i)
+                VTL_ASSERT(vs.nts[i].x < vs.nts[i + 1zu].x);
+        }
     }
 
     void stable_sort()
     {
-        auto shuffled = generate_random_numbers(100zu);
-        spl::table<character> chs(100zu);
-        auto& vs = chs.views;
-        for (size_t i = 0; i < chs.capacity(); ++i)
+        {
+            auto shuffled = generate_random_numbers(100zu);
+            spl::table<character> chs(100zu);
+            auto& vs = chs.views;
+            for (size_t i = 0; i < chs.capacity(); ++i)
             chs.push_back({
                 .metadata {
                     .name = static_cast<char>(shuffled[i]),
@@ -1008,19 +1115,48 @@ struct basic_table_tests : vtl::suite
                 .dmg = static_cast<float>(shuffled[i]),
                 .nt = shuffled[i]
             });
-        bool out_of_order = false;
-        for (size_t i = 0zu; i < chs.count() - 1zu; ++i)
-        {
-            if (vs.nts[i].x > vs.nts[i + 1zu].x)
+            bool out_of_order = false;
+            for (size_t i = 0zu; i < chs.count() - 1zu; ++i)
             {
-                out_of_order = true;
-                break;
+                if (vs.nts[i].x > vs.nts[i + 1zu].x)
+                {
+                    out_of_order = true;
+                    break;
+                }
             }
+            VTL_ASSERT(out_of_order);
+            chs.stable_sort([](auto&& t, size_t l, size_t r) { const auto& vs = t.views; return vs.hps[l] < vs.hps[r]; });
+            for (size_t i = 0zu; i < chs.count() - 1zu; ++i)
+               VTL_ASSERT(vs.nts[i].x < vs.nts[i + 1zu].x);
         }
-        VTL_ASSERT(out_of_order);
-        chs.stable_sort([](auto&& t, size_t l, size_t r) { const auto& vs = t.views; return vs.hps[l] < vs.hps[r]; });
-        for (size_t i = 0zu; i < chs.count() - 1zu; ++i)
-            VTL_ASSERT(vs.nts[i].x < vs.nts[i + 1zu].x);
+        {
+            auto shuffled = generate_random_numbers(100zu);
+            spl::table<character> chs(100zu);
+            auto& vs = chs.views;
+            for (size_t i = 0; i < chs.capacity(); ++i)
+            chs.push_back({
+                .metadata {
+                    .name = static_cast<char>(shuffled[i]),
+                    .id = shuffled[i],
+                },
+                .hp = static_cast<int>(shuffled[i]),
+                .dmg = static_cast<float>(shuffled[i]),
+                .nt = shuffled[i]
+            });
+            bool out_of_order = false;
+            for (size_t i = 0zu; i < chs.count() - 1zu; ++i)
+            {
+                if (vs.nts[i].x > vs.nts[i + 1zu].x)
+                {
+                    out_of_order = true;
+                    break;
+                }
+            }
+            VTL_ASSERT(out_of_order);
+            chs.views.hps.stable_sort([](const auto& l, const auto& r) { return l < r; });
+            for (size_t i = 0zu; i < chs.count() - 1zu; ++i)
+                VTL_ASSERT(vs.nts[i].x < vs.nts[i + 1zu].x);
+        }
     }
     
     void handles()
