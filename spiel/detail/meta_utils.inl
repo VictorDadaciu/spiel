@@ -1,0 +1,90 @@
+#pragma once
+
+namespace spl
+{
+consteval bool are_unique(const std::vector<size_t>& nums)
+{
+    for (size_t i = 0zu; i < nums.size() - 1; ++i)
+        for (size_t j = i + 1; i < nums.size(); ++j)
+            if (nums[i] == nums[j])
+                return false;
+    return true;
+}
+
+consteval bool has_physical_size(meta_info r)
+{
+    if (is_arithmetic_type(r) || is_enum_type(r) || is_scoped_enum_type(r) || nonstatic_data_members_of(r, std::meta::access_context::unchecked()).size() > 0)
+        return true;
+    do {
+        r = base_of(r);
+        if (r == ^^null_type)
+            return false;
+        else if (nonstatic_data_members_of(r, std::meta::access_context::unchecked()).size() > 0)
+            return true;
+    } while(true);
+    return false;
+}
+
+consteval bool is_in_types(meta_info type, meta_infos list)
+{
+    for (meta_info r : list)
+        if (type == r)
+            return true;
+    return false;
+}
+
+consteval bool is_template_of(meta_info type, meta_info tmpl)
+{
+    return has_template_arguments(type) && template_of(type) == tmpl;
+}
+
+consteval bool is_descendent_of(meta_info descendent, meta_info ancestor)
+{
+    do
+    {
+        if (descendent == ^^null_type)
+            return false;
+        if (descendent == ancestor)
+            return true;
+        descendent = base_of(descendent);
+    } while(true);
+}
+
+consteval bool is_nested_in(meta_info nested, meta_info nest)
+{
+    return has_parent(nested) && is_template_of(parent_of(nested), nest);
+}
+
+consteval bool is_set(meta_infos types)
+{
+    if (types.size() == 0)
+        return true;
+
+    for (size_t i = 0; i < types.size() - 1; ++i)
+        for (size_t j = i + 1; j < types.size(); ++j)
+            if (types[i] == types[j])
+                return false;
+    return true;
+}
+
+consteval bool are_convertible_types(meta_info a, meta_info b)
+{
+    return is_convertible_type(a, b) && is_convertible_type(b, a);
+}
+
+consteval meta_info base_of(meta_info r, size_t index)
+{
+    if (is_fundamental_type(r) || is_enum_type(r) || is_scoped_enum_type(r))
+        return ^^null_type;
+    auto bases = bases_of(r, std::meta::access_context::unchecked());
+    return (index < bases.size() ? type_of(bases[index]) : ^^null_type);
+}
+
+consteval meta_infos substitute_all(meta_info nest, auto nested)
+{
+    meta_infos ret;
+    for (meta_info n : nested)
+        ret.push_back(substitute(nest, { n }));
+    return ret;
+}
+}

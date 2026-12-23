@@ -1,6 +1,6 @@
 #include "suite_helpers.h"
 
-#include "spiel/utils.h"
+#include "spiel/meta_utils.h"
 
 class utils_tests : public vtl::suite
 {

@@ -1,66 +1,18 @@
 #pragma once
 
 #include <cassert>
-#include <concepts>
-#include <meta>
 #include <memory>
 #include <cstdlib>
 
 namespace spl
-{
-using meta_info = std::meta::info;
-using meta_infos = std::vector<meta_info>;
-
-
-struct null_type final {};
-
-template <typename T>
-struct debug_type;
-
-template <typename... Ts>
-struct typelist { static constexpr size_t count = sizeof...(Ts); };
-
+{   
 static constexpr size_t cache_line_size = 64zu;
-static constexpr size_t null_value = std::numeric_limits<size_t>::max();
-static constexpr size_t null_value32 = std::numeric_limits<uint32_t>::max();
-
-consteval bool are_unique(std::vector<size_t>);
 
 constexpr size_t next_power_of_2(size_t);
 constexpr bool is_power_of_2(size_t);
 
 template <size_t Alignment = cache_line_size> requires (is_power_of_2(Alignment))
 constexpr size_t next_multiple_of_power_of_2(size_t);
-
-consteval bool has_physical_size(meta_info);
-consteval bool is_template_of(meta_info, meta_info);
-consteval bool is_in_types(meta_info, meta_infos);
-consteval bool is_descendent_of(meta_info, meta_info);
-consteval bool is_nested_in(meta_info, meta_info);
-consteval bool is_set(meta_infos);
-consteval bool are_convertible_types(meta_info, meta_info);
-
-consteval meta_info base_of(meta_info, size_t=0zu);
-
-consteval meta_infos substitute_all(meta_info, auto);
-
-template <typename T>
-concept PhysicalData = has_physical_size(^^T);
-
-struct alignas(cache_line_size) cache_aligned_bytes
-{
-    std::array<std::byte, cache_line_size> bytes{};
-};
-
-inline std::byte* allocate_cache_aligned_bytes(size_t byte_size)
-{
-    return reinterpret_cast<std::byte*>(new cache_aligned_bytes[byte_size / cache_line_size]);
-}
-
-inline std::unique_ptr<cache_aligned_bytes[]> allocate_smart_cache_aligned_bytes(size_t byte_size)
-{
-    return std::make_unique<cache_aligned_bytes[]>(byte_size / cache_line_size);
-}
 
 namespace detail
 {

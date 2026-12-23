@@ -20,6 +20,7 @@ add_library(spiel INTERFACE
     spiel/debug.h
     spiel/iterator.h
     spiel/labels.h
+    spiel/meta_utils.h
     spiel/properties.h
     spiel/table.h
     spiel/table_group.h
@@ -71,11 +72,11 @@ endif()
 option(SPIEL_BUILD_TESTS "Build tests" ${SPIEL_IS_TOP_LEVEL})
 if (${SPIEL_BUILD_TESTS})
     message("Configuring spiel tests...")
-    add_subdirectory(tests EXCLUDE_FROM_ALL)
+    add_subdirectory(tests)
 endif()
 
 option(SPIEL_BUILD_EXAMPLES "Build examples" ${SPIEL_IS_TOP_LEVEL})
 if (${SPIEL_BUILD_EXAMPLES})
     message("Configuring spiel examples...")
-    add_subdirectory(examples EXCLUDE_FROM_ALL)
+    add_subdirectory(examples)
 endif()

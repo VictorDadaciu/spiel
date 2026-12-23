@@ -1,6 +1,6 @@
 #pragma once
 
-#include "utils.h"
+#include "meta_utils.h"
 
 // TODO: support multiple inheritance for labels and properties
 #define SPIEL_DEFINE_LABEL(name) struct name : public spl::label_root {};

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "utils.h"
+#include "meta_utils.h"
 
 #define SPIEL_PROP_ROOT(underlying) spl::property_root<underlying>
 
